@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Larpmax turns any topic into a grounded, conversation-ready larp brief with real sources, rabbit holes, and a self-check.">
+  <title>Larpmax — become conversationally dangerous</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bowlby+One+SC&family=Comic+Neue:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-group">
+        ⚡ LARPMAAXX 3000 ⚡ REAL SOURCES, NO VIBES ⚡ THE MORE YOU LARP, THE LESS IT'S A LARP ⚡ NO THOUGHTS, JUST CITATIONS ⚡ BRAINROT CERTIFIED 🧠 ⚡ TYPE A TOPIC, LEAVE DANGEROUS 💅 ⚡ BEST VIEWED ON A VIBE ⚡
+      </span>
+      <span class="marquee-group">
+        ⚡ LARPMAAXX 3000 ⚡ REAL SOURCES, NO VIBES ⚡ THE MORE YOU LARP, THE LESS IT'S A LARP ⚡ NO THOUGHTS, JUST CITATIONS ⚡ BRAINROT CERTIFIED 🧠 ⚡ TYPE A TOPIC, LEAVE DANGEROUS 💅 ⚡ BEST VIEWED ON A VIBE ⚡
+      </span>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <button type="button" class="brand" id="brandBtn" aria-label="Larpmax home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-name">LARPMAAXX</span>
+        <span class="brand-ver">3000</span>
+      </button>
+      <div class="header-actions">
+        <button type="button" class="ghost-btn player-btn" id="musicBtn" aria-pressed="false">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>brainrot.fm</span>
+        </button>
+        <button type="button" class="ghost-btn" id="libraryBtn">
+          💾 Library <span class="count" id="libraryCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>HYBRID SEARCH FOR PEOPLE WHO WANT TO SOUND LIKE THEY KNOW THINGS</p>
+          <h1>
+            <span class="hero-line">TYPE A TOPIC.</span>
+            <span class="hero-line hero-line-2">LEAVE <em>CONVERSATIONALLY</em> DANGEROUS.</span>
+          </h1>
+          <p class="lede">Larpmax yanks real papers, overviews, and unhinged practitioner chatter out of the internet, then slams them into a source-grounded larp brief with rabbit holes, receipts, and a self-check. <mark>The more you larp, the less it's a larp.</mark> No thoughts, just citations. 🧠⚡</p>
+
+          <div class="retro-window search-shell">
+            <div class="window-bar" aria-hidden="true">
+              <span class="wb-dots"><i></i><i></i><i></i></span>
+              <span class="wb-title">LARPMax_Navigator_98.exe</span>
+              <span class="wb-x">✕</span>
+            </div>
+            <form id="searchForm" class="search-form" autocomplete="off">
+              <input
+                id="topicInput"
+                name="topic"
+                type="text"
+                placeholder="Raft consensus, inflation, transformer attention…"
+                maxlength="400"
+                aria-label="Topic to larp"
+                required
+              >
+              <button type="submit" class="primary-btn" id="searchBtn">
+                LARP ME <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="suggestions" id="suggestions">
+            <span class="suggest-label">OR STEAL ONE:</span>
+            <button type="button" class="suggestion" data-topic="Raft consensus algorithm">Raft consensus 🧩</button>
+            <button type="button" class="suggestion" data-topic="Why do central banks raise interest rates?">Why rates rise 💸</button>
+            <button type="button" class="suggestion" data-topic="Transformer attention mechanism">Transformer attention 🤖</button>
+            <button type="button" class="suggestion" data-topic="CRISPR base editing">CRISPR base editing 🧬</button>
+            <button type="button" class="suggestion" data-topic="Nash equilibrium">Nash equilibrium ♟️</button>
+            <button type="button" class="suggestion" data-topic="The attention economy">Attention economy 📱</button>
+          </div>
+          <p id="modeNote" class="mode-note hidden"></p>
+        </div>
+
+        <div class="sticker-collage" aria-hidden="true">
+          <span class="sticker st-yellow s1">CERTIFIED<br>LARP 🧠</span>
+          <span class="sticker st-pink s2">100%<br>REAL SOURCES</span>
+          <span class="sticker st-cyan s3">NO THOUGHTS<br>JUST CITATIONS</span>
+          <span class="sticker st-lime s4">skibidi<br>scholar</span>
+          <span class="sticker st-purple s5">sigma<br>citations™</span>
+          <span class="sticker st-orange s6">type here<br>↘</span>
+          <span class="hero-emoji e1">🧠</span>
+          <span class="hero-emoji e2">💅</span>
+          <span class="hero-emoji e3">⚡</span>
+          <span class="hero-emoji e4">🪩</span>
+          <span class="starburst">NO<br>VIBES<br>ONLY</span>
+        </div>
+      </section>
+
+      <section id="progress" class="progress hidden" aria-live="polite">
+        <div class="progress-card">
+          <div class="window-bar" aria-hidden="true">
+            <span class="wb-dots"><i></i><i></i><i></i></span>
+            <span class="wb-title">LARP_BRIEF_STREAM.exe</span>
+            <span class="wb-x">✕</span>
+          </div>
+          <div class="progress-inner">
+            <div class="progress-top">
+              <div class="pulse" aria-hidden="true"></div>
+              <div>
+                <div class="progress-title" id="progressTitle">COOKING YOUR LARP BRIEF…</div>
+                <div class="progress-sub" id="progressSub">Real sources first. Synthesis second. No vibes-only claims.</div>
+              </div>
+            </div>
+            <ul class="steps">
+              <li class="step" data-step="retrieving">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-label">Find real sources (no vibes)</span>
+                <span class="step-status"></span>
+              </li>
+              <li class="step" data-step="synthesizing">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-label">Synthesize a grounded brief (brain go brrr)</span>
+                <span class="step-status"></span>
+              </li>
+            </ul>
+            <div id="progressSources" class="progress-sources"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section id="briefRoot" class="brief-root hidden" aria-live="polite"></section>
+
+        <aside class="brainrot-sidebar" id="sidebar" aria-label="Brainrot widgets">
+          <section class="widget widget-aura">
+            <h2 class="widget-title">LARP-O-METER™</h2>
+            <div class="meter" role="img" aria-label="Current larp level">
+              <div class="meter-fill" id="auraMeter"></div>
+            </div>
+            <p class="widget-note" id="auraLabel">unlarped (for now) 🫧</p>
+          </section>
+
+          <section class="widget widget-player">
+            <h2 class="widget-title">BRAINROT.FM</h2>
+            <p class="track-name">♪ lofi citations to study/larp to</p>
+            <div class="player-row">
+              <button type="button" class="play-btn" id="musicPlayBtn" aria-pressed="false">
+                <span id="musicPlayIcon" aria-hidden="true">▶</span>
+                <span id="musicPlayLabel">PLAY</span>
+              </button>
+              <div class="eq eq-big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <p class="widget-fine">100% fake audio. 0% ads. 🎧</p>
+          </section>
+
+          <section class="widget widget-counter">
+            <h2 class="widget-title">VISITOR ODOMETER</h2>
+            <p class="visitor-line">you are visitor</p>
+            <div class="odometer" id="visitorCount" aria-live="off">000000</div>
+            <p class="widget-fine" id="brainrotClock">brainrot o'clock</p>
+          </section>
+
+          <section class="widget widget-blinkies">
+            <h2 class="widget-title">CERTIFIED BLINKIES</h2>
+            <div class="blinkies">
+              <span class="blinky b-pink">REAL<br>SOURCES</span>
+              <span class="blinky b-lime">NO VIBES<br>ONLY</span>
+              <span class="blinky b-cyan">Y2K<br>COMPLIANT</span>
+              <span class="blinky b-yellow">CITATION<br>GANG</span>
+              <span class="blinky b-purple">HTML<br>ENERGY</span>
+              <span class="blinky b-orange">BRAINROT<br>CERTIFIED</span>
+            </div>
+          </section>
+
+          <section class="widget widget-webring">
+            <h2 class="widget-title">WEBRING + GUESTBOOK</h2>
+            <div class="webring">
+              <button type="button" class="webring-btn" data-webring="SchizoScholar">← SchizoScholar</button>
+              <button type="button" class="webring-btn" data-webring="YapCentral">YapCentral</button>
+              <button type="button" class="webring-btn" data-webring="CiteOrCry">CiteOrCry →</button>
+            </div>
+            <button type="button" class="guestbook-btn" id="guestbookBtn">✍️ SIGN MY GUESTBOOK</button>
+            <p class="widget-fine">best viewed in Netscape Navigator 4.0 @ 800×600</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-marquee" aria-hidden="true">
+        <div class="marquee-track marquee-reverse">
+          <span class="marquee-group">★ LARPMAAXX 3000 ★ IF YOU CAN'T DEFEND IT, DON'T CLAIM IT ★ SOURCES FROM OPENALEX · SEMANTIC SCHOLAR · ARXIV · WIKIPEDIA · HACKER NEWS ★ THIS PAGE IS A LEARNING ACCELERATOR, NOT A BLUFF GENERATOR ★</span>
+          <span class="marquee-group">★ LARPMAAXX 3000 ★ IF YOU CAN'T DEFEND IT, DON'T CLAIM IT ★ SOURCES FROM OPENALEX · SEMANTIC SCHOLAR · ARXIV · WIKIPEDIA · HACKER NEWS ★ THIS PAGE IS A LEARNING ACCELERATOR, NOT A BLUFF GENERATOR ★</span>
+        </div>
+      </div>
+      <div class="footer-inner">
+        <p class="footer-motto"><strong>Larpmax</strong> is a learning accelerator, not a bluff generator. If you can&rsquo;t defend it, don&rsquo;t claim it.</p>
+        <div class="blinkies blinkies-footer" aria-hidden="true">
+          <span class="blinky b-pink">MADE WITH<br>♥ &amp; 0 SLEEP</span>
+          <span class="blinky b-lime">NO AI<br>SLOP</span>
+          <span class="blinky b-cyan">CITATIONS<br>OR IT DIDN'T HAPPEN</span>
+          <span class="blinky b-yellow">EST.<br>1998*</span>
+        </div>
+        <p class="footer-fine">SOURCES: OPENALEX · SEMANTIC SCHOLAR · ARXIV · WIKIPEDIA · HACKER NEWS &nbsp;|&nbsp; *not actually est. 1998 &nbsp;|&nbsp; brainrot.maximalism.enjoyer</p>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="sourceDialog" class="source-dialog" aria-label="Source details">
+    <div class="dialog-card" id="sourceDialogCard"></div>
+  </dialog>
+
+  <aside id="libraryDrawer" class="drawer hidden" aria-label="Saved briefs">
+    <div class="drawer-head">
+      <div>
+        <p class="kicker">saved locally, ur secret stash</p>
+        <h2>THE VAULT 💾</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeLibraryBtn" aria-label="Close library">✕</button>
+    </div>
+    <div id="libraryList" class="library-list"></div>
+  </aside>
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
