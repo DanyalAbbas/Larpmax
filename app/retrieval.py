@@ -635,17 +635,39 @@ async def fetch_wikipedia(client: httpx.AsyncClient, query: str, limit: int = 4)
         "format": "json",
     }
     response = await client.get("https://en.wikipedia.org/w/api.php", params=params)
+    payload: dict[str, Any] | None = None
+    if response.status_code in {429, 503}:
+        await asyncio.sleep(0.4)
+        response = await client.get("https://en.wikipedia.org/w/api.php", params=params)
+    if response.status_code == 429:
+        logger.info("Wikipedia rate-limited; skipping")
+        return []
     if response.status_code == 200:
-        data = response.json()
-        if data.get("error"):
+        try:
+            data = response.json()
+        except ValueError:
+            logger.warning("Wikipedia returned invalid JSON for %r", query)
+            return []
+        if isinstance(data, dict) and data.get("error"):
             # CirrusSearch occasionally returns a transient "too busy" error; retry once.
             await asyncio.sleep(0.4)
             response = await client.get("https://en.wikipedia.org/w/api.php", params=params)
+            if response.status_code == 429:
+                logger.info("Wikipedia rate-limited on retry; skipping")
+                return []
+        elif isinstance(data, dict):
+            payload = data
     response.raise_for_status()
-    payload = response.json()
-    if isinstance(payload, dict) and payload.get("error"):
+    if payload is None:
+        try:
+            parsed = response.json()
+        except ValueError:
+            logger.warning("Wikipedia returned invalid JSON for %r", query)
+            return []
+        payload = parsed if isinstance(parsed, dict) else {}
+    if payload.get("error"):
         logger.warning("Wikipedia search error for %r: %s", query, payload.get("error"))
-    search_results = ((payload.get("query") or {}).get("search") or []) if isinstance(payload, dict) else []
+    search_results = (payload.get("query") or {}).get("search") or []
     entries = [
         (str(item.get("title")), clean_text(item.get("snippet")))
         for item in search_results
@@ -757,8 +779,9 @@ async def fetch_hn(client: httpx.AsyncClient, query: str, limit: int = 4) -> lis
         snippet = f"{points} points and {comments} comments on Hacker News."
         if story_text:
             snippet += f" {story_text[:900]}"
-        if hit.get("url"):
-            snippet += f" Linked article: {hit['url']}"
+        linked_url = str(hit.get("url") or "").strip()
+        if linked_url:
+            snippet += f" Linked article: {linked_url}"
         items.append(
             {
                 "title": title,
@@ -772,6 +795,7 @@ async def fetch_hn(client: httpx.AsyncClient, query: str, limit: int = 4) -> lis
                 "source_api": "hn_algolia",
                 "rank": rank,
                 "points": points,
+                "linked_url": linked_url,
             }
         )
     return items
@@ -1022,8 +1046,11 @@ async def _enrich_web_items(
 
 def _source_score(item: dict[str, Any]) -> float:
     score = 0.0
-    if item.get("snippet"):
+    snippet = str(item.get("snippet") or "").strip()
+    if snippet:
         score += 0.35
+        if len(snippet) >= 80:
+            score += 0.1
     citations = item.get("citation_count") or 0
     if citations:
         score += min(math.log10(citations + 1) / 8.0, 0.45)
@@ -1080,22 +1107,41 @@ def _dedupe_and_rank(
                     ]
                 if any(strong_filtered.values()):
                     prepared = strong_filtered
+            elif len(terms) == 3:
+                full_filtered: dict[str, list[dict[str, Any]]] = {}
+                full_count = 0
+                for bucket, items in prepared.items():
+                    matched = [
+                        item
+                        for item in items
+                        if _relevance(item, terms, query_norm)[0] == 3
+                    ]
+                    full_filtered[bucket] = matched
+                    full_count += len(matched)
+                if full_count >= 3:
+                    prepared = full_filtered
 
-    seen_titles: set[str] = set()
     seen_urls: set[str] = set()
 
-    def unique(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def unique(bucket_name: str, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         kept: list[dict[str, Any]] = []
+        seen_titles: set[str] = set()
+        seen_linked: set[str] = set()
         for item in items:
             title_key = normalize_title(item.get("title", ""))
             url_key = _canonical_url(item.get("url") or "")
+            linked_key = _canonical_url(item.get("linked_url") or "") if bucket_name == "discussions" else ""
             if not title_key or title_key in seen_titles:
                 continue
             if url_key and url_key in seen_urls:
                 continue
+            if linked_key and linked_key in seen_linked:
+                continue
             seen_titles.add(title_key)
             if url_key:
                 seen_urls.add(url_key)
+            if linked_key:
+                seen_linked.add(linked_key)
             kept.append(item)
         return kept
 
@@ -1107,7 +1153,7 @@ def _dedupe_and_rank(
     ]
 
     deduped_by_bucket = {
-        name: unique(prepared[name])
+        name: unique(name, prepared[name])
         for name, _ in bucket_caps
     }
 
@@ -1166,6 +1212,7 @@ def _dedupe_and_rank(
         source.pop("rank", None)
         source.pop("points", None)
         source.pop("is_disambiguation", None)
+        source.pop("linked_url", None)
         sources.append(source)
     return sources
 

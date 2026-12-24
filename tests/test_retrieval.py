@@ -648,3 +648,147 @@ async def test_enrich_web_items_prioritizes_relevant_short_snippets():
     assert fetched[0] == "https://c.example/raft" or fetched[1] == "https://c.example/raft"
     assert "https://d.example/raft2" in fetched
     assert "replicated log" in items[2]["snippet"]
+
+
+def test_dedupe_and_rank_keeps_wikipedia_with_same_title_as_paper():
+    groups = {
+        "papers": [
+            {
+                "title": "Gödel's Incompleteness Theorems",
+                "url": "https://doi.org/10.1/godel",
+                "type": "paper",
+                "snippet": "Gödel's incompleteness theorems in mathematical logic.",
+                "citation_count": 200,
+                "rank": 0,
+            },
+            {
+                "title": "Gödel's incompleteness theorems",
+                "url": "https://semanticscholar.org/paper/godel",
+                "type": "paper",
+                "snippet": "Duplicate paper entry.",
+                "citation_count": 100,
+                "rank": 1,
+            },
+        ],
+        "overviews": [
+            {
+                "title": "Gödel's incompleteness theorems",
+                "url": "https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems",
+                "type": "overview",
+                "snippet": "Gödel's incompleteness theorems are two theorems of mathematical logic.",
+                "rank": 0,
+            }
+        ],
+        "discussions": [],
+        "web": [],
+    }
+    sources = _dedupe_and_rank(groups, max_sources=10, query="Gödel incompleteness theorem")
+    assert [(s["type"], s["source_api"] if "source_api" in s else s["url"]) for s in sources] == [
+        ("paper", "https://doi.org/10.1/godel"),
+        ("overview", "https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems"),
+    ]
+
+
+def test_dedupe_and_rank_dedupes_hn_by_linked_url_and_strips_field():
+    groups = {
+        "papers": [],
+        "overviews": [],
+        "discussions": [
+            {
+                "title": "Raft Is So Fetch",
+                "url": "https://news.ycombinator.com/item?id=1",
+                "linked_url": "https://www.cockroachlabs.com/blog/raft-is-so-fetch",
+                "type": "discussion",
+                "snippet": "214 points on HN.",
+                "citation_count": 214,
+                "points": 214,
+                "rank": 0,
+            },
+            {
+                "title": "Raft explained through Mean Girls (2019)",
+                "url": "https://news.ycombinator.com/item?id=2",
+                "linked_url": "http://cockroachlabs.com/blog/raft-is-so-fetch/",
+                "type": "discussion",
+                "snippet": "136 points on HN.",
+                "citation_count": 136,
+                "points": 136,
+                "rank": 1,
+            },
+            {
+                "title": "Raft consensus in etcd",
+                "url": "https://news.ycombinator.com/item?id=3",
+                "linked_url": "https://etcd.io/docs/raft",
+                "type": "discussion",
+                "snippet": "90 points on HN.",
+                "citation_count": 90,
+                "points": 90,
+                "rank": 2,
+            },
+        ],
+        "web": [],
+    }
+    sources = _dedupe_and_rank(groups, max_sources=10, query="raft")
+    assert [s["title"] for s in sources] == ["Raft Is So Fetch", "Raft consensus in etcd"]
+    assert all("linked_url" not in s for s in sources)
+
+
+def test_dedupe_and_rank_tightens_three_term_queries_when_full_matches_exist():
+    groups = {
+        "papers": [
+            {
+                "title": "Code Comprehension for Move Semantics in C++",
+                "url": "https://example.com/p1",
+                "type": "paper",
+                "snippet": "C++ move semantics improves performance.",
+                "rank": 0,
+            },
+            {
+                "title": "Checking C++11 Move Semantics",
+                "url": "https://example.com/p2",
+                "type": "paper",
+                "snippet": "Automatic checking of C++ move semantics.",
+                "rank": 1,
+            },
+        ],
+        "overviews": [
+            {
+                "title": "Move semantics",
+                "url": "https://en.wikipedia.org/wiki/Move_semantics",
+                "type": "overview",
+                "snippet": "C++ first introduced move semantics in C++11.",
+                "rank": 0,
+            },
+            {
+                "title": "General semantics",
+                "url": "https://en.wikipedia.org/wiki/General_semantics",
+                "type": "overview",
+                "snippet": "General semantics describes how people move ideas through language.",
+                "rank": 1,
+            },
+        ],
+        "discussions": [],
+        "web": [],
+    }
+    sources = _dedupe_and_rank(groups, max_sources=10, query="C++ move semantics")
+    titles = [s["title"] for s in sources]
+    assert "Move semantics" in titles
+    assert "General semantics" not in titles
+
+
+async def test_fetch_wikipedia_handles_rate_limit_and_bad_json():
+    calls = 0
+
+    def rate_limit_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(429, text="")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(rate_limit_handler)) as client:
+        assert await fetch_wikipedia(client, "raft consensus") == []
+    assert calls == 2
+
+    def bad_json_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>oops</html>")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(bad_json_handler)) as client:
+        assert await fetch_wikipedia(client, "raft consensus") == []
